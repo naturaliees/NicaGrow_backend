@@ -21,10 +21,10 @@ class PrivateNetworkCorsMiddleware:
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-key")
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = [
-    "127.0.0.1",
-    "localhost",
-]
+ALLOWED_HOSTS = os.getenv(
+    "ALLOWED_HOSTS",
+    "localhost,127.0.0.1"
+).split(",")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -43,6 +43,7 @@ MIDDLEWARE = [
     "config.settings.PrivateNetworkCorsMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -73,12 +74,13 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "mssql",
-        "NAME": "Nicagrow_",
-        "HOST": "Natalie",
-        "PORT": "",
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST"),
+        "PORT": os.getenv("DB_PORT", "1433"),
         "OPTIONS": {
-            "driver": "ODBC Driver 17 for SQL Server",
-            "trusted_connection": "yes",
+            "driver": os.getenv("DB_DRIVER", "ODBC Driver 17 for SQL Server"),
             "trust_server_certificate": "yes",
         },
     }
@@ -97,6 +99,7 @@ USE_I18N = True
 USE_TZ = False
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
@@ -116,6 +119,8 @@ SIMPLE_JWT = {
     "ALGORITHM": "HS256",
 }
 CORS_ALLOWED_ORIGINS = [
+    "https://nicagrow.vercel.app",
+    "https://presidential-duck-favorite-three.trycloudflare.com",
     "http://127.0.0.1:3000",
     "http://localhost:3000",
 ]
@@ -131,8 +136,8 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "False").lower() == "true"
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://127.0.0.1:3000",
-    "http://localhost:3000",
+    "https://nicagrow.vercel.app",
+    "https://presidential-duck-favorite-three.trycloudflare.com",
 ]
 
 CORS_ALLOW_PRIVATE_NETWORK = True
