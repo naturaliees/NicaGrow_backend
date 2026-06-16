@@ -1,9 +1,11 @@
 import base64
 
 from django.contrib.auth.hashers import make_password
+from django.utils import timezone
 from rest_framework import serializers
 
 from .models import (
+    Carrito,
     Categoria,
     Ciudad,
     Cliente,
@@ -106,6 +108,49 @@ class DetallePedidoSerializer(serializers.ModelSerializer):
         model = DetallePedido
         fields = ["Id", "IdPedido", "IdProducto", "Cantidad", "PrecioUnitario", "Subtotal"]
         read_only_fields = ["Id", "PrecioUnitario", "Subtotal"]
+
+
+class CarritoSerializer(serializers.ModelSerializer):
+    NombreProducto = serializers.CharField(source="IdProducto.NombreProducto", read_only=True)
+    FotoBase64 = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = Carrito
+        fields = [
+            "Id",
+            "IdProducto",
+            "IdCliente",
+            "IdVendedor",
+            "Cantidad",
+            "Precio",
+            "Subtotal",
+            "FechaAgregado",
+            "NombreProducto",
+            "FotoBase64",
+        ]
+        read_only_fields = ["Id", "IdVendedor", "Precio", "Subtotal", "FechaAgregado", "NombreProducto", "FotoBase64"]
+
+    def get_FotoBase64(self, obj):
+        if not obj.IdProducto.Foto:
+            return None
+        return base64.b64encode(bytes(obj.IdProducto.Foto)).decode("utf-8")
+
+    def create(self, validated_data):
+        producto = validated_data["IdProducto"]
+        cantidad = validated_data["Cantidad"]
+        validated_data["IdVendedor"] = producto.IdVendedor
+        validated_data["Precio"] = producto.Precio
+        validated_data["Subtotal"] = producto.Precio * cantidad
+        validated_data["FechaAgregado"] = timezone.now()
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        cantidad = validated_data.get("Cantidad", instance.Cantidad)
+        producto = validated_data.get("IdProducto", instance.IdProducto)
+        validated_data["IdVendedor"] = producto.IdVendedor
+        validated_data["Precio"] = producto.Precio
+        validated_data["Subtotal"] = producto.Precio * cantidad
+        return super().update(instance, validated_data)
 
 
 class VentaSerializer(serializers.ModelSerializer):

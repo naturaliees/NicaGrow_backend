@@ -9,6 +9,7 @@ from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import (
+    Carrito,
     Categoria,
     Ciudad,
     Cliente,
@@ -29,6 +30,7 @@ from .models import (
 )
 from .serializers import (
     AgregarProductoPedidoSerializer,
+    CarritoSerializer,
     CategoriaSerializer,
     CiudadSerializer,
     ClienteSerializer,
@@ -280,6 +282,30 @@ class DetallePedidoViewSet(ModelViewSet):
         raise serializers.ValidationError(
             "Usa POST /api/pedidos/{id}/agregar_producto/ para respetar stock, precio y total."
         )
+
+
+class CarritoViewSet(ModelViewSet):
+    queryset = Carrito.objects.select_related("IdProducto", "IdCliente", "IdVendedor").all().order_by("-FechaAgregado")
+    serializer_class = CarritoSerializer
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        cliente = self.request.query_params.get("cliente")
+
+        if cliente:
+            queryset = queryset.filter(IdCliente=cliente)
+
+        return queryset
+
+    @action(detail=False, methods=["delete"])
+    def limpiar(self, request):
+        cliente = request.query_params.get("cliente")
+
+        if not cliente:
+            raise serializers.ValidationError("El parametro cliente es requerido.")
+
+        deleted_count, _ = self.get_queryset().filter(IdCliente=cliente).delete()
+        return Response({"eliminados": deleted_count})
 
 
 class VentaViewSet(ModelViewSet):

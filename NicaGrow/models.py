@@ -147,6 +147,24 @@ class DetallePedido(models.Model):
         return f"Detalle {self.Id}"
 
 
+class Carrito(models.Model):
+    Id = models.AutoField(primary_key=True, db_column="Id")
+    IdProducto = models.ForeignKey(Producto, on_delete=models.DO_NOTHING, db_column="IdProducto")
+    IdCliente = models.ForeignKey(Cliente, on_delete=models.DO_NOTHING, db_column="IdCliente")
+    IdVendedor = models.ForeignKey(Vendedor, on_delete=models.DO_NOTHING, db_column="IdVendedor")
+    Cantidad = models.IntegerField(validators=[MinValueValidator(1)], db_column="Cantidad")
+    Precio = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)], db_column="Precio")
+    Subtotal = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)], db_column="Subtotal")
+    FechaAgregado = models.DateTimeField(db_column="FechaAgregado")
+
+    class Meta:
+        managed = False
+        db_table = "Carrito"
+
+    def __str__(self):
+        return f"Carrito {self.Id}"
+
+
 class Venta(models.Model):
     Id = models.AutoField(primary_key=True, db_column="Id")
     IdPedido = models.ForeignKey(Pedido, on_delete=models.DO_NOTHING, db_column="IdPedido")

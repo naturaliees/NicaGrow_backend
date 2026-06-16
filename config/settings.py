@@ -24,7 +24,6 @@ DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "out-farms-simplified-poet.trycloudflare.com",
 ]
 
 INSTALLED_APPS = [
@@ -117,8 +116,6 @@ SIMPLE_JWT = {
     "ALGORITHM": "HS256",
 }
 CORS_ALLOWED_ORIGINS = [
-    "https://nicagrow.vercel.app",
-    "https://out-farms-simplified-poet.trycloudflare.com",
     "http://127.0.0.1:3000",
     "http://localhost:3000",
 ]
@@ -134,8 +131,8 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "False").lower() == "true"
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://nicagrow.vercel.app",
-    "https://out-farms-simplified-poet.trycloudflare.com",
+    "http://127.0.0.1:3000",
+    "http://localhost:3000",
 ]
 
 CORS_ALLOW_PRIVATE_NETWORK = True

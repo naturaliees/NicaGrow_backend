@@ -3,6 +3,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from NicaGrow.views import (
+    CarritoViewSet,
     CategoriaViewSet,
     CiudadViewSet,
     ClienteViewSet,
@@ -34,6 +35,7 @@ router.register(r"metodos-envio", MetodoEnvioViewSet, basename="metodo-envio")
 router.register(r"clientes", ClienteViewSet, basename="cliente")
 router.register(r"vendedores", VendedorViewSet, basename="vendedor")
 router.register(r"productos", ProductoViewSet, basename="producto")
+router.register(r"carrito", CarritoViewSet, basename="carrito")
 router.register(r"pedidos", PedidoViewSet, basename="pedido")
 router.register(r"detalles-pedido", DetallePedidoViewSet, basename="detalle-pedido")
 router.register(r"ventas", VentaViewSet, basename="venta")
