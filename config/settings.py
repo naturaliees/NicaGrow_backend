@@ -118,12 +118,10 @@ SIMPLE_JWT = {
     "SIGNING_KEY": SECRET_KEY,
     "ALGORITHM": "HS256",
 }
-CORS_ALLOWED_ORIGINS = [
-    "https://nicagrow.vercel.app",
-    "https://presidential-duck-favorite-three.trycloudflare.com",
-    "http://127.0.0.1:3000",
-    "http://localhost:3000",
-]
+CORS_ALLOWED_ORIGINS = os.getenv(
+    "CORS_ALLOWED_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500"
+).split(",")
 
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^http://localhost:\d+$",
@@ -135,9 +133,9 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "False").lower() == "true"
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://nicagrow.vercel.app",
-    "https://presidential-duck-favorite-three.trycloudflare.com",
-]
+CSRF_TRUSTED_ORIGINS = os.getenv(
+    "CSRF_TRUSTED_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500"
+).split(",")
 
 CORS_ALLOW_PRIVATE_NETWORK = True
