@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
+import base64
 
 from .models import (
     Carrito,
@@ -220,6 +221,39 @@ class ProductoViewSet(ModelViewSet):
             queryset = queryset.filter(NombreProducto__icontains=busqueda)
 
         return queryset
+    @action(detail=True, methods=["get", "patch", "delete"])
+    def imagen(self, request, pk=None):
+        producto = self.get_object()
+
+        if request.method == "GET":
+            if not producto.Foto:
+                return Response({"FotoBase64": None})
+
+            return Response({
+                "Id": producto.Id,
+                "FotoBase64": base64.b64encode(bytes(producto.Foto)).decode("utf-8"),
+            })
+
+        if request.method == "DELETE":
+            producto.Foto = None
+            producto.save(update_fields=["Foto"])
+            return Response({"detail": "Imagen eliminada correctamente."})
+
+        foto = request.data.get("Foto") or request.data.get("FotoBase64")
+
+        if not foto:
+            raise serializers.ValidationError({"Foto": "Envia la imagen en base64."})
+
+        if "," in foto:
+            foto = foto.split(",", 1)[1]
+
+        try:
+            producto.Foto = base64.b64decode(foto)
+        except Exception as exc:
+            raise serializers.ValidationError({"Foto": "La imagen debe enviarse en formato base64 valido."}) from exc
+
+        producto.save(update_fields=["Foto"])
+        return Response(ProductoSerializer(producto).data)
 
 
 class PedidoViewSet(ModelViewSet):

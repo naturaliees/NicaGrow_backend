@@ -90,10 +90,15 @@ class ProductoSerializer(serializers.ModelSerializer):
 
     def validate_Foto(self, value):
         if not value:
-            return None
+         return None
+
         if "," in value:
             value = value.split(",", 1)[1]
-        return base64.b64decode(value)
+
+        try:
+            return base64.b64decode(value)
+        except Exception as exc:
+            raise serializers.ValidationError("La imagen debe enviarse en formato base64 valido.") from exc
 
 
 class PedidoSerializer(serializers.ModelSerializer):
@@ -113,6 +118,7 @@ class DetallePedidoSerializer(serializers.ModelSerializer):
 class CarritoSerializer(serializers.ModelSerializer):
     NombreProducto = serializers.CharField(source="IdProducto.NombreProducto", read_only=True)
     FotoBase64 = serializers.SerializerMethodField(read_only=True)
+    Subtotal = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Carrito
@@ -135,21 +141,20 @@ class CarritoSerializer(serializers.ModelSerializer):
             return None
         return base64.b64encode(bytes(obj.IdProducto.Foto)).decode("utf-8")
 
+    def get_Subtotal(self, obj):
+        return obj.Precio * obj.Cantidad
+
     def create(self, validated_data):
         producto = validated_data["IdProducto"]
-        cantidad = validated_data["Cantidad"]
         validated_data["IdVendedor"] = producto.IdVendedor
         validated_data["Precio"] = producto.Precio
-        validated_data["Subtotal"] = producto.Precio * cantidad
         validated_data["FechaAgregado"] = timezone.now()
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
-        cantidad = validated_data.get("Cantidad", instance.Cantidad)
         producto = validated_data.get("IdProducto", instance.IdProducto)
         validated_data["IdVendedor"] = producto.IdVendedor
         validated_data["Precio"] = producto.Precio
-        validated_data["Subtotal"] = producto.Precio * cantidad
         return super().update(instance, validated_data)
 
 
